@@ -494,6 +494,34 @@ export!(AsciidocParser);
 mod tests {
     use super::*;
 
+    fn compliance_process(source: &str) -> String {
+        AsciidocParser::process(source.to_string(), "asciidoc".to_string(), String::new())
+    }
+
+    fn compliance_detect(filename: &str, content: &str) -> String {
+        AsciidocParser::detect_language(filename.to_string(), content.to_string())
+    }
+
+    intentumdiff_plugin_sdk::plugin_compliance_tests! {
+        process: compliance_process,
+        detect_fn: compliance_detect,
+        detect_cases: [
+            ("README.adoc", "", "asciidoc"),
+            ("example.adoc", "", "asciidoc"),
+            ("example.asciidoc", "", "asciidoc"),
+            ("example.asc", "", "asciidoc"),
+            ("notes.unrecognised-extension", "", ""),
+        ],
+        grammar_id: "asciidoc",
+        language_ids: ["asciidoc"],
+        samples: [
+            &AsciidocParser::example("asciidoc".to_string()).old,
+            &AsciidocParser::example("asciidoc".to_string()).new,
+        ],
+        exported_grammar_id: AsciidocParser::grammar_id,
+        exported_language_ids: AsciidocParser::language_ids,
+    }
+
     fn labels_by_type(node: &SemanticNode, node_type: &str, labels: &mut Vec<String>) {
         if node.node_type == node_type {
             labels.push(node.label.clone());
